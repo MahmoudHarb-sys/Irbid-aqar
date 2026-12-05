@@ -1,36 +1,39 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# دارنا: منصة عقارات وإسكانات إربد
 
-## Getting Started
+منصة عربية (RTL) تجمع شركات الإسكان وأصحاب العقارات في إربد (وبعدين كل الأردن) بمكان واحد، والزبون بيتصفّح ويفلتر ويتواصل مباشرة عبر واتساب أو اتصال.
 
-First, run the development server:
+## الميزات (النسخة الأولى MVP)
+- **للزبون:** تصفّح العقارات، فلترة (بيع/إيجار، النوع، المنطقة، السعر بالدينار، عدد الغرف)، ترتيب حسب السعر، صفحة تفاصيل بمعرض صور، زر واتساب برسالة جاهزة، زر اتصال، عقارات مشابهة، صفحات الإسكانات والشركات.
+- **للإسكان / الشركة / المالك:** تسجيل مجاني برقم الموبايل، إضافة وتعديل العقارات مع رفع لحد 15 صورة، تعليم "تم البيع"، إحصائيات (مشاهدات + عدد الزباين اللي تواصلوا)، تعديل بيانات الشركة ورقم الواتساب.
+- **للإدارة:** مراجعة الإعلانات (موافقة/رفض)، تمييز إعلانات (★ مميّز، مصدر دخل لاحقاً)، تفعيل وتوثيق الشركات (✔ موثّق)، أرقام عامة عن المنصة.
+- يشتغل على الموبايل والكمبيوتر، وقابل للتثبيت كتطبيق (PWA).
 
+## التقنيات
+Next.js 15 (App Router) + TypeScript + Tailwind CSS 4 + Prisma (SQLite بالبداية، وبيتحوّل لـ PostgreSQL بسطر واحد).
+
+## التشغيل على Replit
+1. بـ Replit: **Create Repl → Import from GitHub** واختار هاد المستودع.
+2. بـ **Secrets** أضف:
+   - `DATABASE_URL` = `file:./dev.db`
+   - `AUTH_SECRET` = أي نص عشوائي طويل
+   - `ADMIN_PHONE` و `ADMIN_PASSWORD` لحساب الإدارة
+3. اكبس **Run**. أول تشغيل بيعمل قاعدة البيانات وبيضيف بيانات تجريبية (`SEED_DEMO=false` لإلغائها).
+4. ادخل بحساب الأدمن من صفحة "دخول".
+
+## التشغيل محلياً
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+cp .env.example .env
+npm install
+npm run setup   # إنشاء قاعدة البيانات + البيانات التجريبية
+npm run dev     # http://localhost:3000
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+حسابات تجريبية (كلمة السر `demo12345`): `0791111111` (إسكان)، `0782222222` (شركة)، `0773333333` (مالك).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
-
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## قبل الإطلاق الحقيقي (المرحلة الجاية)
+- نقل قاعدة البيانات لـ PostgreSQL (Replit/Neon/Supabase): غيّر `provider` بـ `prisma/schema.prisma` لـ `postgresql` وحط الرابط بـ `DATABASE_URL`.
+- نقل الصور لتخزين سحابي (Cloudinary أو S3) بدل مجلد `uploads/`.
+- تأكيد رقم الموبايل برسالة OTP.
+- خريطة الموقع، المفضّلة، تنبيهات "بلّغني لما ينزل عقار بهاي المواصفات".
+- الباقات المدفوعة: إعلان مميّز، صفحة شركة مميّزة، التصوير الاحترافي.
+- تطبيق موبايل على المتاجر (نفس الـ API عبر React Native/Expo أو تغليف الـ PWA).

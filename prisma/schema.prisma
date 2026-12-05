@@ -1,0 +1,78 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+// role: ADMIN | COMPANY | OWNER
+model User {
+  id        String    @id @default(cuid())
+  name      String
+  phone     String    @unique
+  password  String
+  role      String    @default("OWNER")
+  createdAt DateTime  @default(now())
+  company   Company?
+  listings  Listing[]
+}
+
+model Company {
+  id          String    @id @default(cuid())
+  name        String
+  description String    @default("")
+  city        String    @default("إربد")
+  phone       String
+  whatsapp    String
+  logo        String?
+  approved    Boolean   @default(false)
+  verified    Boolean   @default(false)
+  createdAt   DateTime  @default(now())
+  userId      String    @unique
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  listings    Listing[]
+}
+
+// purpose: SALE | RENT
+// category: APARTMENT | HOUSE | VILLA | LAND | SHOP | OFFICE | STUDIO
+// status: PENDING | APPROVED | REJECTED | SOLD
+model Listing {
+  id           String   @id @default(cuid())
+  title        String
+  description  String   @default("")
+  purpose      String
+  category     String
+  price        Int
+  rentPeriod   String?  // MONTHLY | YEARLY
+  city         String
+  neighborhood String
+  area         Int?
+  rooms        Int?
+  baths        Int?
+  floor        String?
+  furnished    Boolean  @default(false)
+  images       String   @default("[]") // JSON array of URLs
+  status       String   @default("PENDING")
+  featured     Boolean  @default(false)
+  views        Int      @default(0)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+  userId       String
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  companyId    String?
+  company      Company? @relation(fields: [companyId], references: [id], onDelete: SetNull)
+  leads        Lead[]
+
+  @@index([city, purpose, status])
+}
+
+// a contact click (whatsapp / call) - shows developers the value they get
+model Lead {
+  id        String   @id @default(cuid())
+  channel   String   // WHATSAPP | CALL
+  createdAt DateTime @default(now())
+  listingId String
+  listing   Listing  @relation(fields: [listingId], references: [id], onDelete: Cascade)
+}
