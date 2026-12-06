@@ -13,13 +13,16 @@ const IMG = {
 };
 
 async function main() {
-  const adminPhone = process.env.ADMIN_PHONE || "0790000000";
-  const adminPass = process.env.ADMIN_PASSWORD || "admin12345";
-  await db.user.upsert({
-    where: { phone: adminPhone },
-    update: {},
-    create: { name: "الإدارة", phone: adminPhone, password: await bcrypt.hash(adminPass, 10), role: "ADMIN" },
-  });
+  // optional: create the admin from env; otherwise the first account registered on the site becomes the admin
+  const adminPhone = process.env.ADMIN_PHONE;
+  const adminPass = process.env.ADMIN_PASSWORD;
+  if (adminPhone && adminPass) {
+    await db.user.upsert({
+      where: { phone: adminPhone },
+      update: {},
+      create: { name: "الإدارة", phone: adminPhone, password: await bcrypt.hash(adminPass, 10), role: "ADMIN" },
+    });
+  }
 
   if (process.env.SEED_DEMO === "false" || (await db.listing.count()) > 0) return;
 

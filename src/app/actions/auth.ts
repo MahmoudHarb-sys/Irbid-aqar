@@ -26,20 +26,22 @@ export async function registerAction(_: FormState, fd: FormData): Promise<FormSt
 
   if (await db.user.findUnique({ where: { phone: d.phone } })) return { error: "هاد الرقم مسجّل من قبل، جرّب تسجيل الدخول" };
 
+  // the first account created while no admin exists becomes the admin (owner of the platform)
+  const noAdmin = (await db.user.count({ where: { role: "ADMIN" } })) === 0;
   const user = await db.user.create({
     data: {
       name: d.name,
       phone: d.phone,
       password: await bcrypt.hash(d.password, 10),
-      role: d.accountType,
+      role: noAdmin ? "ADMIN" : d.accountType,
       company:
-        d.accountType === "COMPANY"
+        !noAdmin && d.accountType === "COMPANY"
           ? { create: { name: d.companyName!, description: d.companyDescription ?? "", phone: d.phone, whatsapp: d.phone } }
           : undefined,
     },
   });
   await createSession(user.id);
-  redirect("/dashboard?welcome=1");
+  redirect(noAdmin ? "/admin" : "/dashboard?welcome=1");
 }
 
 export async function loginAction(_: FormState, fd: FormData): Promise<FormState> {

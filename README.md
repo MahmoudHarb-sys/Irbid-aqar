@@ -13,12 +13,10 @@ Next.js 15 (App Router) + TypeScript + Tailwind CSS 4 + Prisma (SQLite بالب�
 
 ## التشغيل على Replit
 1. بـ Replit: **Create Repl → Import from GitHub** واختار هاد المستودع.
-2. بـ **Secrets** أضف:
-   - `DATABASE_URL` = `file:./dev.db`
-   - `AUTH_SECRET` = أي نص عشوائي طويل
-   - `ADMIN_PHONE` و `ADMIN_PASSWORD` لحساب الإدارة
-3. اكبس **Run**. أول تشغيل بيعمل قاعدة البيانات وبيضيف بيانات تجريبية (`SEED_DEMO=false` لإلغائها).
-4. ادخل بحساب الأدمن من صفحة "دخول".
+2. اكبس **Run**. أول تشغيل بيعمل قاعدة البيانات وبيضيف بيانات تجريبية (`SEED_DEMO=false` لإلغائها).
+3. **أول حساب بتسجّله بالموقع بيصير هو حساب الأدمن**، فسجّل حسابك أول إشي.
+
+اختياري: بتقدر تحط `AUTH_SECRET` و `ADMIN_PHONE` و `ADMIN_PASSWORD` بالـ Secrets.
 
 ## التشغيل محلياً
 ```bash
