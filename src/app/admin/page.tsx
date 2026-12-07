@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { db } from "@/lib/db";
 import { getUser } from "@/lib/auth";
 import { STATUSES, formatJOD, parseImages } from "@/lib/constants";
-import { setCompanyAction, setListingStatusAction, toggleFeaturedAction } from "@/app/actions/admin";
+import { setCompanyAction, setListingStatusAction, toggleFeaturedAction, toggleParcelVerifiedAction } from "@/app/actions/admin";
 import ListingImage from "@/components/ListingImage";
 
 export const dynamic = "force-dynamic";
@@ -40,11 +40,22 @@ export default async function Admin({ searchParams }: { searchParams: Promise<{ 
               <Link href={`/listings/${l.id}`} className="font-bold hover:text-brand-600">{l.title}</Link>
               <p className="text-sm text-stone-600">{formatJOD(l.price)} · {l.neighborhood} · {parseImages(l.images).length} صور</p>
               <p className="text-xs text-stone-500">{l.company?.name ?? "مالك"} · {l.user.name} · {l.user.phone}</p>
+              {l.category === "LAND" && (
+                <p className="text-xs text-stone-500">
+                  قطعة: {[l.landVillage, l.landBasin && `حوض ${l.landBasin}`, l.landHay && `حي ${l.landHay}`, l.landParcel && `قطعة ${l.landParcel}`].filter(Boolean).join(" · ") || "بدون أرقام"}
+                </p>
+              )}
             </div>
             <div className="flex flex-wrap items-center gap-2">
               {l.status !== "APPROVED" && <form action={setListingStatusAction}><input type="hidden" name="id" value={l.id} /><input type="hidden" name="status" value="APPROVED" /><button className="btn-primary">موافقة</button></form>}
               {l.status !== "REJECTED" && <form action={setListingStatusAction}><input type="hidden" name="id" value={l.id} /><input type="hidden" name="status" value="REJECTED" /><button className="btn-outline text-red-600">رفض</button></form>}
               <form action={toggleFeaturedAction}><input type="hidden" name="id" value={l.id} /><button className="btn-outline">{l.featured ? "إلغاء التمييز" : "★ تمييز"}</button></form>
+              {l.category === "LAND" && (
+                <form action={toggleParcelVerifiedAction} title="فعّلها بعد ما تشوف سند تسجيل حديث وتطابق الرقم مع خارطة دائرة الأراضي">
+                  <input type="hidden" name="id" value={l.id} />
+                  <button className="btn-outline">{l.parcelVerified ? "إلغاء تحقق القطعة" : "✔ تحققت من القطعة"}</button>
+                </form>
+              )}
               <Link href={`/dashboard/edit/${l.id}`} className="btn-outline">تعديل</Link>
             </div>
           </div>

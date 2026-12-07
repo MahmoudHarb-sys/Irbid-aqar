@@ -31,7 +31,7 @@ export default async function Home() {
 
       <section className="grid grid-cols-3 gap-3 md:grid-cols-7">
         {Object.entries(CATEGORIES).map(([k, v]) => (
-          <Link key={k} href={`/listings?category=${k}`} className="card p-3 text-center text-sm font-bold hover:border-brand-500">{v}</Link>
+          <Link key={k} href={k === "LAND" ? "/lands" : `/listings?category=${k}`} className="card p-3 text-center text-sm font-bold hover:border-brand-500">{v}</Link>
         ))}
       </section>
 

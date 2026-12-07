@@ -31,3 +31,11 @@ export async function setCompanyAction(fd: FormData) {
   if (field === "verified") await db.company.update({ where: { id }, data: { verified: !c.verified } });
   revalidatePath("/admin");
 }
+
+export async function toggleParcelVerifiedAction(fd: FormData) {
+  await requireAdmin();
+  const id = String(fd.get("id"));
+  const l = await db.listing.findUniqueOrThrow({ where: { id } });
+  await db.listing.update({ where: { id }, data: { parcelVerified: !l.parcelVerified } });
+  revalidatePath("/admin");
+}

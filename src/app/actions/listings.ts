@@ -4,10 +4,12 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { db } from "@/lib/db";
 import { getUser } from "@/lib/auth";
-import { CATEGORIES, CITIES, PURPOSES } from "@/lib/constants";
+import { CATEGORIES, CITIES, PURPOSES, parseLatLng } from "@/lib/constants";
 import type { FormState } from "./auth";
 
 const optInt = z.preprocess((v) => (v === "" || v == null ? undefined : Number(v)), z.number().int().min(0).optional());
+
+const optStr = z.preprocess((v) => (typeof v === "string" && v.trim() ? v.trim().slice(0, 120) : null), z.string().nullable());
 
 const listingSchema = z.object({
   title: z.string().trim().min(5, "العنوان قصير، وضّح أكثر (مثال: شقة طابق ثاني 150م قرب اليرموك)"),
@@ -24,6 +26,13 @@ const listingSchema = z.object({
   floor: z.string().optional(),
   furnished: z.preprocess((v) => v === "on", z.boolean()),
   images: z.string().default("[]"),
+  landDirectorate: optStr,
+  landVillage: optStr,
+  landBasin: optStr,
+  landHay: optStr,
+  landParcel: optStr,
+  landZoning: optStr,
+  location: optStr,
 });
 
 export async function saveListingAction(_: FormState, fd: FormData): Promise<FormState> {
@@ -38,18 +47,33 @@ export async function saveListingAction(_: FormState, fd: FormData): Promise<For
   } catch {}
   if (images.length === 0) return { error: "أضف صورة وحدة على الأقل، الإعلانات اللي فيها صور بتجيب زباين أكثر بكثير" };
 
+  const isLand = d.category === "LAND";
+  const loc = parseLatLng(d.location);
+  if (isLand && d.location && !loc) return { error: "الإحداثيات مش واضحة، الصق رابط جوجل ماب أو اكتبها هيك: 32.5556, 35.8500" };
+  const { location: _location, landDirectorate, landVillage, landBasin, landHay, landParcel, landZoning, ...rest } = d;
+  void _location;
+  const land = isLand
+    ? { landDirectorate, landVillage, landBasin, landHay, landParcel, landZoning, lat: loc?.lat ?? null, lng: loc?.lng ?? null }
+    : { landDirectorate: null, landVillage: null, landBasin: null, landHay: null, landParcel: null, landZoning: null, lat: null, lng: null };
+
   const data = {
-    ...d,
+    ...rest,
+    ...land,
+    ...(isLand ? { rooms: null, baths: null, furnished: false } : {}),
     images: JSON.stringify(images),
     rentPeriod: d.purpose === "RENT" ? d.rentPeriod || "MONTHLY" : null,
-    floor: d.floor || null,
+    floor: isLand ? null : d.floor || null,
   };
   const id = fd.get("id") ? String(fd.get("id")) : null;
   if (id) {
     const existing = await db.listing.findUnique({ where: { id } });
     if (!existing || (existing.userId !== user.id && user.role !== "ADMIN")) return { error: "ما عندك صلاحية" };
     // any edit by a non-admin goes back to review
-    await db.listing.update({ where: { id }, data: { ...data, status: user.role === "ADMIN" ? existing.status : "PENDING" } });
+    const parcelChanged = (["landVillage", "landBasin", "landHay", "landParcel"] as const).some((k) => existing[k] !== data[k]);
+    await db.listing.update({
+      where: { id },
+      data: { ...data, status: user.role === "ADMIN" ? existing.status : "PENDING", parcelVerified: parcelChanged ? false : existing.parcelVerified },
+    });
   } else {
     await db.listing.create({
       data: {

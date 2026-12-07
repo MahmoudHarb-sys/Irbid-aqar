@@ -6,6 +6,7 @@ import { getUser } from "@/lib/auth";
 import Gallery from "@/components/Gallery";
 import ContactButtons from "@/components/ContactButtons";
 import ListingCard from "@/components/ListingCard";
+import ParcelInfo from "@/components/ParcelInfo";
 import { CATEGORIES, PURPOSES, RENT_PERIODS, STATUSES, formatJOD, parseImages } from "@/lib/constants";
 
 export const dynamic = "force-dynamic";
@@ -41,7 +42,7 @@ export default async function ListingPage({ params }: { params: Promise<{ id: st
     ["غرف النوم", l.rooms],
     ["الحمامات", l.baths],
     ["الطابق", l.floor],
-    ["مفروش", l.furnished ? "نعم" : "لا"],
+    ["مفروش", l.category === "LAND" ? null : l.furnished ? "نعم" : "لا"],
   ];
 
   return (
@@ -63,6 +64,7 @@ export default async function ListingPage({ params }: { params: Promise<{ id: st
           </div>
           {l.description && <p className="whitespace-pre-line leading-8 text-stone-700">{l.description}</p>}
         </div>
+        {l.category === "LAND" && <ParcelInfo p={l} />}
       </div>
 
       <aside className="space-y-4">

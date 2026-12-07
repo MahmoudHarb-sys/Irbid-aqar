@@ -53,6 +53,16 @@ model Listing {
   baths        Int?
   floor        String?
   furnished    Boolean  @default(false)
+  // land parcel info (category LAND) as written on the ownership deed (سند التسجيل)
+  landDirectorate String? // مديرية التسجيل
+  landVillage     String? // القرية / الأراضي
+  landBasin       String? // الحوض (الاسم والرقم)
+  landHay         String? // الحي (رقم الحي داخل الحوض)
+  landParcel      String? // رقم القطعة
+  landZoning      String? // التنظيم: سكن أ، سكن ب، زراعي...
+  lat             Float?
+  lng             Float?
+  parcelVerified  Boolean @default(false) // admin checked the deed / site plan
   images       String   @default("[]") // JSON array of URLs
   status       String   @default("PENDING")
   featured     Boolean  @default(false)
