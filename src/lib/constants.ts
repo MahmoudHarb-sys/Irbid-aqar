@@ -59,3 +59,7 @@ export function normalizePhone(p: string) {
   if (d.startsWith("962")) return "0" + d.slice(3);
   return d;
 }
+
+/** بيانات التواصل للدعم: تظهر بصفحات الخصوصية والشروط والدعم (المتاجر بتطلب طريقة تواصل واضحة) */
+export const SUPPORT_EMAIL = process.env.NEXT_PUBLIC_SUPPORT_EMAIL ?? "";
+export const SUPPORT_WHATSAPP = process.env.NEXT_PUBLIC_SUPPORT_WHATSAPP ?? "";

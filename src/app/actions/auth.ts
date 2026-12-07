@@ -3,7 +3,7 @@ import bcrypt from "bcryptjs";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { db } from "@/lib/db";
-import { createSession, destroySession } from "@/lib/auth";
+import { createSession, destroySession, getUser } from "@/lib/auth";
 import { normalizePhone } from "@/lib/constants";
 
 export type FormState = { error?: string } | undefined;
@@ -54,6 +54,21 @@ export async function loginAction(_: FormState, fd: FormData): Promise<FormState
 }
 
 export async function logoutAction() {
+  await destroySession();
+  redirect("/");
+}
+
+/** حذف الحساب نهائياً (مطلوب من آبل وجوجل لأي تطبيق فيه تسجيل حسابات) */
+export async function deleteAccountAction(_: FormState, fd: FormData): Promise<FormState> {
+  const user = await getUser();
+  if (!user) redirect("/login");
+  const password = String(fd.get("password") ?? "");
+  const full = await db.user.findUnique({ where: { id: user.id } });
+  if (!full || !(await bcrypt.compare(password, full.password))) return { error: "كلمة السر غلط" };
+  if (full.role === "ADMIN" && (await db.user.count({ where: { role: "ADMIN" } })) <= 1)
+    return { error: "إنت المدير الوحيد للمنصة، ما بتقدر تحذف هاد الحساب" };
+  // الإعلانات وبيانات الشركة بتنحذف معه تلقائياً (onDelete: Cascade)
+  await db.user.delete({ where: { id: user.id } });
   await destroySession();
   redirect("/");
 }

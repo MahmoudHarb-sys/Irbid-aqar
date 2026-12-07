@@ -6,6 +6,7 @@ import { STATUSES, PURPOSES, formatJOD, parseImages } from "@/lib/constants";
 import { deleteListingAction, markSoldAction } from "@/app/actions/listings";
 import ListingImage from "@/components/ListingImage";
 import CompanyForm from "@/components/CompanyForm";
+import DeleteAccountForm from "@/components/DeleteAccountForm";
 
 export const dynamic = "force-dynamic";
 
@@ -63,6 +64,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
             <h2 className="font-extrabold">📸 تصوير احترافي مجاني</h2>
             <p className="text-sm text-stone-700">بدك نبعتلك مصوّر يصوّر عقاراتك؟ احكينا على واتساب ومنرتّب معك موعد.</p>
           </div>
+          <DeleteAccountForm />
         </div>
       </div>
     </div>
