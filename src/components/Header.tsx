@@ -15,6 +15,7 @@ export default async function Header() {
         <nav className="hidden items-center gap-5 text-sm font-medium text-stone-700 md:flex">
           <Link href="/listings?purpose=SALE">للبيع</Link>
           <Link href="/listings?purpose=RENT">للإيجار</Link>
+          <Link href="/lands">أراضي</Link>
           <Link href="/companies">الإسكانات والشركات</Link>
         </nav>
         <div className="flex items-center gap-2">
@@ -39,6 +40,7 @@ export default async function Header() {
       <nav className="flex justify-around border-t border-stone-100 py-2 text-sm md:hidden">
         <Link href="/listings?purpose=SALE">للبيع</Link>
         <Link href="/listings?purpose=RENT">للإيجار</Link>
+        <Link href="/lands">أراضي</Link>
         <Link href="/companies">الإسكانات</Link>
       </nav>
     </header>

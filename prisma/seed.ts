@@ -10,6 +10,7 @@ const IMG = {
   studio: [u("photo-1536376072261-38c75010e6c9")],
   house: [u("photo-1568605114967-8130f3a36994")],
   shop: [u("photo-1441986300917-64674bd600d8")],
+  land: [u("photo-1500382017468-9049fed747ef")],
 };
 
 async function main() {
@@ -47,6 +48,9 @@ async function main() {
   await L(b, { title: "شقة عائلية 130م² للإيجار السنوي شارع الجامعة", purpose: "RENT", category: "APARTMENT", price: 3000, rentPeriod: "YEARLY", neighborhood: "شارع الجامعة", area: 130, rooms: 3, baths: 2, floor: "ثاني", description: "شقة نظيفة، غاز مركزي، موقف، للعائلات فقط." }, IMG.apt1.slice(1));
   await L(owner, { title: "بيت مستقل طابقين في الحصن", purpose: "SALE", category: "HOUSE", price: 95000, neighborhood: "الحصن", area: 280, rooms: 4, baths: 3, floor: "طابقية", description: "بيت مستقل على أرض 500م، قابل للتوسعة، شارعين." }, IMG.house);
   await L(owner, { title: "محل تجاري على شارع رئيسي", purpose: "RENT", category: "SHOP", price: 400, rentPeriod: "MONTHLY", neighborhood: "شارع الهاشمي", area: 60, description: "محل بواجهة زجاجية، مناسب لأي نشاط تجاري." }, IMG.shop);
+  // أرقام القطع هون تجريبية للعرض فقط
+  await L(owner, { title: "قطعة أرض 750م² سكن ب في إيدون (تجريبي)", purpose: "SALE", category: "LAND", price: 60000, neighborhood: "إيدون", area: 750, landDirectorate: "تسجيل أراضي إربد", landVillage: "إيدون (تجريبي)", landBasin: "1 (تجريبي)", landParcel: "123", landZoning: "سكن ب", lat: 32.5145, lng: 35.8565, description: "أرض مستوية على شارعين، مفرزة، قريبة من الخدمات. (إعلان تجريبي)" }, IMG.land);
+  await L(owner, { title: "أرض زراعية 4 دونم قرب بيت راس (تجريبي)", purpose: "SALE", category: "LAND", price: 48000, neighborhood: "بيت راس", area: 4000, landVillage: "بيت راس (تجريبي)", landBasin: "5 (تجريبي)", landParcel: "45", landZoning: "زراعي", description: "أرض زراعية فيها زيتون، إطلالة. (إعلان تجريبي)" }, IMG.land);
   console.log("Seed done ✔");
 }
 

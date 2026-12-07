@@ -26,6 +26,8 @@ export default function ListingCard({ l }: { l: Listing & { company: Company | n
           {l.rooms != null && <span>🛏 {l.rooms} غرف</span>}
           {l.baths != null && <span>🛁 {l.baths} حمام</span>}
           {l.area != null && <span>📐 {l.area} م²</span>}
+          {l.landZoning && <span>🏷 {l.landZoning}</span>}
+          {l.parcelVerified && <span className="font-bold text-brand-600">✔ قطعة متحقق منها</span>}
         </div>
         {l.company && (
           <p className="border-t border-stone-100 pt-2 text-xs text-stone-500">

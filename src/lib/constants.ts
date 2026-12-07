@@ -31,6 +31,35 @@ export const STATUSES: Record<string, string> = {
   REJECTED: "مرفوض",
   SOLD: "تم البيع/التأجير",
 };
+export const LAND_ZONINGS = [
+  "سكن أ", "سكن ب", "سكن ج", "سكن د", "سكن أخضر", "سكن ريفي", "تجاري", "صناعي", "زراعي", "خارج التنظيم", "غير معروف",
+];
+
+/** روابط خدمات دائرة الأراضي والمساحة العامة (ما في API رسمي، فبنحوّل المستخدم للخدمة نفسها) */
+export const DLS_LINKS = {
+  map: "https://maps.dls.gov.jo/dlsweb/index.html", // مخطط الأراضي المجاني (بحث بالمديرية/القرية/الحوض/القطعة)
+  adminValue: "https://tracking.dls.gov.jo:8443/ords/f?p=104:2", // القيمة الإدارية للأراضي
+  eservices: "https://portal.dls.gov.jo/login", // الخدمات الإلكترونية (سند ملكية، مخطط موقع...) تحتاج حساب
+  site: "https://dls.gov.jo",
+  android: "https://play.google.com/store/apps/details?id=jo.gov.dls",
+  ios: "https://apps.apple.com/jo/app/id1116643601",
+};
+
+export function googleMapsUrl(lat: number, lng: number) {
+  return `https://www.google.com/maps/place/${lat},${lng}`;
+}
+
+/** يقبل "32.55, 35.85" أو رابط جوجل ماب ويرجع الإحداثيات */
+export function parseLatLng(s: string | null | undefined): { lat: number; lng: number } | null {
+  if (!s) return null;
+  const m = s.match(/(-?\d{1,2}\.\d+)\s*,\s*(-?\d{1,3}\.\d+)/);
+  if (!m) return null;
+  const lat = Number(m[1]), lng = Number(m[2]);
+  // حدود الأردن تقريباً
+  if (lat < 29 || lat > 33.5 || lng < 34.8 || lng > 39.5) return null;
+  return { lat, lng };
+}
+
 export const FLOORS = ["تسوية", "أرضي", "أول", "ثاني", "ثالث", "رابع", "خامس فما فوق", "روف", "طابقية"];
 
 export function formatJOD(n: number) {

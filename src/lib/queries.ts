@@ -13,8 +13,11 @@ export function listingWhere(p: SearchParams): Prisma.ListingWhereInput {
   if (p.minPrice) price.gte = Number(p.minPrice);
   if (p.maxPrice) price.lte = Number(p.maxPrice);
   if (price.gte || price.lte) where.price = price;
+  if (p.zoning) where.landZoning = p.zoning;
+  if (p.minArea) where.area = { gte: Number(p.minArea) };
+  if (p.verified === "1") where.parcelVerified = true;
   if (p.rooms) where.rooms = Number(p.rooms) >= 5 ? { gte: 5 } : Number(p.rooms);
-  if (p.q) where.OR = [{ title: { contains: p.q } }, { description: { contains: p.q } }, { neighborhood: { contains: p.q } }];
+  if (p.q) where.OR = [{ title: { contains: p.q } }, { description: { contains: p.q } }, { neighborhood: { contains: p.q } }, { landVillage: { contains: p.q } }, { landBasin: { contains: p.q } }];
   return where;
 }
 
