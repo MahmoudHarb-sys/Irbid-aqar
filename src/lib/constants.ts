@@ -1,4 +1,5 @@
-export const APP_NAME = "دارنا";
+export const APP_NAME = "تطبيق دارنا";
+export const APP_SHORT_NAME = "دارنا"; // تحت أيقونة التطبيق على الموبايل (المساحة صغيرة)
 export const APP_TAGLINE = "كل إسكانات وعقارات إربد بمكان واحد";
 
 export const CITIES: Record<string, string[]> = {

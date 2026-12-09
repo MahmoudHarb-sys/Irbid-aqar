@@ -9,7 +9,7 @@ export default function TermsPage() {
     <article className="mx-auto max-w-3xl space-y-4 pt-8 leading-8">
       <h1 className="text-2xl font-extrabold">شروط الاستخدام</h1>
       <p className="text-sm text-stone-500">آخر تحديث: كانون الأول 2026</p>
-      <p>باستخدامك لـ{APP_NAME} إنت موافق على الشروط التالية.</p>
+      <p>باستخدامك {APP_NAME} إنت موافق على الشروط التالية.</p>
 
       <h2 className="text-xl font-bold">دور المنصة</h2>
       <p>{APP_NAME} وسيط بيعرض الإعلانات وبيوصل الزبون بصاحب العقار. المنصة مش طرف بأي عملية بيع أو إيجار، والاتفاق والدفع بيصير مباشرة بين الطرفين. ننصح دايماً بمعاينة العقار والتأكد من الأوراق الرسمية قبل دفع أي مبلغ.</p>

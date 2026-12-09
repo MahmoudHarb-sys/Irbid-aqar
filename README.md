@@ -1,4 +1,4 @@
-# دارنا: منصة عقارات وإسكانات إربد
+# تطبيق دارنا: منصة عقارات وإسكانات إربد
 
 منصة عربية (RTL) تجمع شركات الإسكان وأصحاب العقارات في إربد (وبعدين كل الأردن) بمكان واحد، والزبون بيتصفّح ويفلتر ويتواصل مباشرة عبر واتساب أو اتصال.
 
@@ -9,18 +9,20 @@
 - يشتغل على الموبايل والكمبيوتر، وقابل للتثبيت كتطبيق (PWA).
 
 ## التقنيات
-Next.js 15 (App Router) + TypeScript + Tailwind CSS 4 + Prisma (SQLite بالبداية، وبيتحوّل لـ PostgreSQL بسطر واحد).
+Next.js 15 (App Router) + TypeScript + Tailwind CSS 4 + Prisma + PostgreSQL. الصور على Vercel Blob (أو مجلد `uploads/` محلياً).
 
-## التشغيل على Replit
-1. بـ Replit: **Create Repl → Import from GitHub** واختار هاد المستودع.
-2. اكبس **Run**. أول تشغيل بيعمل قاعدة البيانات وبيضيف بيانات تجريبية (`SEED_DEMO=false` لإلغائها).
-3. **أول حساب بتسجّله بالموقع بيصير هو حساب الأدمن**، فسجّل حسابك أول إشي.
+## النشر على Vercel (الموقع الرسمي)
+1. بـ Vercel: **Add New → Project** واختار هاد المستودع، واضغط **Deploy** (أول مرة ممكن يفشل لأنه ما في قاعدة بيانات، عادي).
+2. من صفحة المشروع: **Storage → Create Database → Neon** واربطها بالمشروع. هيك `DATABASE_URL` بينضاف لحاله.
+3. من نفس الصفحة: **Storage → Create → Blob** واربطه بالمشروع. هيك `BLOB_READ_WRITE_TOKEN` بينضاف لحاله.
+4. **Deployments → Redeploy.** البناء بيعمل الجداول لحاله، وما بيضيف بيانات تجريبية على الموقع الحقيقي.
+5. **أول حساب بتسجّله بالموقع بيصير هو حساب الأدمن**، فسجّل حسابك أول إشي (أو حط `ADMIN_PHONE` و `ADMIN_PASSWORD` بالإعدادات قبل النشر).
 
-اختياري: بتقدر تحط `AUTH_SECRET` و `ADMIN_PHONE` و `ADMIN_PASSWORD` بالـ Secrets.
+اختياري: `AUTH_SECRET`، `NEXT_PUBLIC_SUPPORT_EMAIL`، `NEXT_PUBLIC_SUPPORT_WHATSAPP`.
 
 ## التشغيل محلياً
 ```bash
-cp .env.example .env
+# بدك Postgres شغّال محلياً، وحط رابطه بـ DATABASE_URL بملف .env
 npm install
 npm run setup   # إنشاء قاعدة البيانات + البيانات التجريبية
 npm run dev     # http://localhost:3000
@@ -29,8 +31,6 @@ npm run dev     # http://localhost:3000
 حسابات تجريبية (كلمة السر `demo12345`): `0791111111` (إسكان)، `0782222222` (شركة)، `0773333333` (مالك).
 
 ## قبل الإطلاق الحقيقي (المرحلة الجاية)
-- نقل قاعدة البيانات لـ PostgreSQL (Replit/Neon/Supabase): غيّر `provider` بـ `prisma/schema.prisma` لـ `postgresql` وحط الرابط بـ `DATABASE_URL`.
-- نقل الصور لتخزين سحابي (Cloudinary أو S3) بدل مجلد `uploads/`.
 - تأكيد رقم الموبايل برسالة OTP.
 - خريطة الموقع، المفضّلة، تنبيهات "بلّغني لما ينزل عقار بهاي المواصفات".
 - الباقات المدفوعة: إعلان مميّز، صفحة شركة مميّزة، التصوير الاحترافي.

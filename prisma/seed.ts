@@ -24,7 +24,9 @@ async function main() {
     });
   }
 
-  if (process.env.SEED_DEMO === "false" || (await db.listing.count()) > 0) return;
+  // demo listings are for local testing only: never on the live site (Vercel), unless SEED_DEMO=true
+  const seedDemo = process.env.SEED_DEMO ? process.env.SEED_DEMO === "true" : !process.env.VERCEL;
+  if (!seedDemo || (await db.listing.count()) > 0) return;
 
   const pass = await bcrypt.hash("demo12345", 10);
   const mk = async (name: string, phone: string, company: string, description: string, verified: boolean) =>

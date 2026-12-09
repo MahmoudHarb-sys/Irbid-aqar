@@ -2,7 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Tajawal } from "next/font/google";
 import "./globals.css";
 import Header from "@/components/Header";
-import { APP_NAME, APP_TAGLINE } from "@/lib/constants";
+import { APP_NAME, APP_SHORT_NAME, APP_TAGLINE } from "@/lib/constants";
 import Link from "next/link";
 import RegisterSW from "@/components/RegisterSW";
 
@@ -13,7 +13,7 @@ export const metadata: Metadata = {
   description: "منصة تجمع شركات الإسكان والعقارات في إربد والأردن: شقق وبيوت وأراضي للبيع والإيجار مع صور احترافية وتواصل مباشر عبر واتساب.",
   manifest: "/manifest.webmanifest",
   icons: { icon: "/icon.svg", apple: "/icons/apple-touch-icon.png" },
-  appleWebApp: { capable: true, title: APP_NAME, statusBarStyle: "default" },
+  appleWebApp: { capable: true, title: APP_SHORT_NAME, statusBarStyle: "default" },
 };
 
 export const viewport: Viewport = { themeColor: "#17724f", width: "device-width", initialScale: 1 };
