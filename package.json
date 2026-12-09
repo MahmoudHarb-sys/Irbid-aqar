@@ -11,7 +11,7 @@
     "db:seed": "prisma db seed",
     "setup": "prisma db push && prisma db seed",
     "postinstall": "prisma generate",
-    "vercel-build": "prisma generate && DATABASE_URL=\"${DATABASE_URL_UNPOOLED:-$DATABASE_URL}\" prisma db push --skip-generate && DATABASE_URL=\"${DATABASE_URL_UNPOOLED:-$DATABASE_URL}\" tsx prisma/seed.ts && next build"
+    "vercel-build": "sh scripts/vercel-build.sh"
   },
   "dependencies": {
     "@prisma/client": "^6.19.3",

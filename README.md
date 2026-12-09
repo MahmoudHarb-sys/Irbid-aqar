@@ -12,7 +12,7 @@
 Next.js 15 (App Router) + TypeScript + Tailwind CSS 4 + Prisma + PostgreSQL. الصور على Vercel Blob (أو مجلد `uploads/` محلياً).
 
 ## النشر على Vercel (الموقع الرسمي)
-1. بـ Vercel: **Add New → Project** واختار هاد المستودع، واضغط **Deploy** (أول مرة ممكن يفشل لأنه ما في قاعدة بيانات، عادي).
+1. بـ Vercel: **Add New → Project** واختار هاد المستودع، واضغط **Deploy** (بيبني الموقع حتى لو لسا ما في قاعدة بيانات).
 2. من صفحة المشروع: **Storage → Create Database → Neon** واربطها بالمشروع. هيك `DATABASE_URL` بينضاف لحاله.
 3. من نفس الصفحة: **Storage → Create → Blob** واربطه بالمشروع. هيك `BLOB_READ_WRITE_TOKEN` بينضاف لحاله.
 4. **Deployments → Redeploy.** البناء بيعمل الجداول لحاله، وما بيضيف بيانات تجريبية على الموقع الحقيقي.
