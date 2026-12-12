@@ -22,7 +22,7 @@ export default async function CompanyPage({ params }: { params: Promise<{ id: st
           <p className="text-sm text-stone-500">📍 {c.city} · {c.listings.length} عقار متاح</p>
         </div>
         <div className="flex gap-2">
-          <a href={`https://wa.me/${toIntlPhone(c.whatsapp)}`} target="_blank" rel="noopener" className="btn bg-[#25D366] text-white">واتساب</a>
+          {c.whatsapp && <a href={`https://wa.me/${toIntlPhone(c.whatsapp)}`} target="_blank" rel="noopener" className="btn bg-[#25D366] text-white">واتساب</a>}
           <a href={`tel:${c.phone}`} className="btn-outline">📞 اتصال</a>
         </div>
       </div>

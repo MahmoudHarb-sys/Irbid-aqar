@@ -3,7 +3,8 @@ import { notFound } from "next/navigation";
 import { db } from "@/lib/db";
 import { getUser } from "@/lib/auth";
 import { STATUSES, formatJOD, parseImages } from "@/lib/constants";
-import { setCompanyAction, setListingStatusAction, toggleFeaturedAction } from "@/app/actions/admin";
+import { deleteImportedCompanyAction, importCollectedCompaniesAction, setCompanyAction, setListingStatusAction, toggleFeaturedAction } from "@/app/actions/admin";
+import collectedCompanies from "@/data/irbid-companies.json";
 import ListingImage from "@/components/ListingImage";
 
 export const dynamic = "force-dynamic";
@@ -53,15 +54,20 @@ export default async function Admin({ searchParams }: { searchParams: Promise<{ 
 
       <section className="space-y-3">
         <h2 className="text-xl font-extrabold">الشركات والإسكانات</h2>
+        <div className="card flex flex-wrap items-center gap-3 p-4">
+          <p className="flex-1 text-sm text-stone-600">شركات إسكان إربد يلي جمعناها ({collectedCompanies.length} شركة من جوجل مابس). بتنضاف مخفية «بانتظار التفعيل»، اتصل بالشركة وتأكد من رقمها قبل ما تفعّلها. الشركات الموجودة ما بتتكرر.</p>
+          <form action={importCollectedCompaniesAction}><button className="btn-primary">استيراد الشركات المجمعة</button></form>
+        </div>
         {companies.map((c) => (
           <div key={c.id} className="card flex flex-wrap items-center gap-3 p-4">
             <div className="flex-1">
               <p className="font-bold">{c.name} {c.verified && <span className="text-brand-600">✔</span>}</p>
-              <p className="text-xs text-stone-500">{c.user.name} · {c.phone} · {c._count.listings} إعلان</p>
+              <p className="text-xs text-stone-500">{c.user.phone.startsWith("import:") ? "مستوردة (رقم غير متحقق)" : c.user.name} · {c.phone} · {c._count.listings} إعلان</p>
             </div>
             <span className={`rounded-full px-3 py-1 text-xs font-bold ${c.approved ? "bg-brand-100 text-brand-700" : "bg-amber-100 text-amber-800"}`}>{c.approved ? "مفعّلة" : "بانتظار التفعيل"}</span>
             <form action={setCompanyAction}><input type="hidden" name="id" value={c.id} /><input type="hidden" name="field" value="approved" /><button className="btn-outline">{c.approved ? "إيقاف" : "تفعيل"}</button></form>
             <form action={setCompanyAction}><input type="hidden" name="id" value={c.id} /><input type="hidden" name="field" value="verified" /><button className="btn-outline">{c.verified ? "إلغاء التوثيق" : "توثيق ✔"}</button></form>
+            {c.user.phone.startsWith("import:") && c._count.listings === 0 && <form action={deleteImportedCompanyAction}><input type="hidden" name="id" value={c.id} /><button className="btn-outline text-red-600">حذف</button></form>}
           </div>
         ))}
       </section>
