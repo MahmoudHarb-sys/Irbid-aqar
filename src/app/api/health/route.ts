@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { db } from "@/lib/db";
-import { list } from "@vercel/blob";
+import { get, list } from "@vercel/blob";
 import { getVercelOidcToken } from "@vercel/oidc";
 import { blobEnabled, blobToken, blobTokenNames, putBlob } from "@/lib/blob";
 
@@ -24,7 +24,9 @@ export async function GET() {
       await list({ limit: 1, ...(token ? { token } : {}) });
       // tiny write check: always the same file, overwritten each time
       const url = await putBlob("healthcheck/ping.txt", "ok", "text/plain", true);
-      blobCheck = `ok (oidc token: ${oidc}, ${url.startsWith("/api/img/") ? "private" : "public"} store)`;
+      const priv = url.startsWith("/api/img/");
+      const read = priv ? await get("healthcheck/ping.txt", { access: "private", ...(token ? { token } : {}) }) : null;
+      blobCheck = `ok (oidc token: ${oidc}, ${priv ? "private" : "public"} store${priv ? `, read back: ${read?.statusCode}` : ""})`;
     } catch (e) {
       blobCheck = `error (oidc token: ${oidc}): ${(e as Error).message?.slice(0, 200)}`;
     }
