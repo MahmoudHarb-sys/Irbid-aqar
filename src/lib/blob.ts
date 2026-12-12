@@ -1,3 +1,5 @@
+import { put } from "@vercel/blob";
+
 /** The Vercel Blob token. Vercel names it BLOB_READ_WRITE_TOKEN unless the store was connected with a custom prefix
  *  (then it is <PREFIX>_READ_WRITE_TOKEN), so accept either. */
 export function blobToken(): string | undefined {
@@ -14,4 +16,26 @@ export function blobTokenNames(): string[] {
  *  BLOB_STORE_ID and the SDK gets its credentials from the deployment automatically. */
 export function blobEnabled(): boolean {
   return Boolean(blobToken() || process.env.BLOB_STORE_ID);
+}
+
+/** Stores can be public or private (chosen when the store was created). Try public first; if the store refuses,
+ *  remember that it is private and save privately (those files are then served through /api/img/...). */
+let mode: "public" | "private" | null = null;
+
+export async function putBlob(pathname: string, body: Blob | string, contentType: string, allowOverwrite = false): Promise<string> {
+  const token = blobToken();
+  const base = { contentType, allowOverwrite, ...(token ? { token } : {}) };
+  if (mode !== "private") {
+    try {
+      const b = await put(pathname, body, { ...base, access: "public" });
+      mode = "public";
+      return b.url;
+    } catch (e) {
+      if (mode === "public") throw e;
+      console.warn("public blob upload refused, trying private:", (e as Error).message);
+    }
+  }
+  const b = await put(pathname, body, { ...base, access: "private" });
+  mode = "private";
+  return `/api/img/${b.pathname}`;
 }

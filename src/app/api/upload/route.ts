@@ -2,9 +2,8 @@ import { NextResponse } from "next/server";
 import { mkdir, writeFile } from "fs/promises";
 import path from "path";
 import crypto from "crypto";
-import { put } from "@vercel/blob";
 import { getUser } from "@/lib/auth";
-import { blobEnabled, blobToken } from "@/lib/blob";
+import { blobEnabled, putBlob } from "@/lib/blob";
 
 const UPLOAD_DIR = path.join(process.cwd(), "uploads");
 const ALLOWED: Record<string, string> = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp" };
@@ -12,9 +11,7 @@ const ALLOWED: Record<string, string> = { "image/jpeg": "jpg", "image/png": "png
 /** Saves to Vercel Blob when a Blob store is linked (live site), otherwise to ./uploads (local testing). */
 async function save(name: string, f: File): Promise<string> {
   if (blobEnabled()) {
-    const token = blobToken(); // undefined with OIDC: the SDK finds its own credentials
-    const blob = await put(`listings/${name}`, f, { access: "public", contentType: f.type, ...(token ? { token } : {}) });
-    return blob.url;
+    return putBlob(`listings/${name}`, f, f.type);
   }
   await mkdir(UPLOAD_DIR, { recursive: true });
   await writeFile(path.join(UPLOAD_DIR, name), Buffer.from(await f.arrayBuffer()));

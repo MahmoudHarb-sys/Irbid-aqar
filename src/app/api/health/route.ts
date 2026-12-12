@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { list } from "@vercel/blob";
 import { getVercelOidcToken } from "@vercel/oidc";
-import { blobEnabled, blobToken, blobTokenNames } from "@/lib/blob";
+import { blobEnabled, blobToken, blobTokenNames, putBlob } from "@/lib/blob";
 
 export const dynamic = "force-dynamic";
 
@@ -22,7 +22,9 @@ export async function GET() {
     try {
       const token = blobToken();
       await list({ limit: 1, ...(token ? { token } : {}) });
-      blobCheck = `ok (oidc token: ${oidc})`;
+      // tiny write check: always the same file, overwritten each time
+      const url = await putBlob("healthcheck/ping.txt", "ok", "text/plain", true);
+      blobCheck = `ok (oidc token: ${oidc}, ${url.startsWith("/api/img/") ? "private" : "public"} store)`;
     } catch (e) {
       blobCheck = `error (oidc token: ${oidc}): ${(e as Error).message?.slice(0, 200)}`;
     }
