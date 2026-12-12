@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { db } from "@/lib/db";
+import { blobToken, blobTokenNames } from "@/lib/blob";
 
 export const dynamic = "force-dynamic";
 
@@ -9,7 +10,8 @@ export async function GET() {
   const env = {
     database: Boolean(process.env.DATABASE_URL),
     databaseUnpooled: Boolean(process.env.DATABASE_URL_UNPOOLED),
-    blob: Boolean(process.env.BLOB_READ_WRITE_TOKEN),
+    blob: Boolean(blobToken()),
+    blobVars: blobTokenNames(), // names only, never values
   };
   try {
     const users = await db.user.count();
