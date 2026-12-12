@@ -37,7 +37,9 @@ export async function POST(req: Request) {
       urls.push(await save(`${crypto.randomUUID()}.${ext}`, f));
     } catch (e) {
       console.error("upload failed", e);
-      return NextResponse.json({ error: "ما قدرنا نحفظ الصورة، جرّب كمان مرة" }, { status: 500 });
+      // the admin sees the technical reason, to help fix it; everyone else gets a plain message
+      const detail = user.role === "ADMIN" ? ` (${(e as Error).message?.slice(0, 200)})` : "";
+      return NextResponse.json({ error: "ما قدرنا نحفظ الصورة، جرّب كمان مرة" + detail }, { status: 500 });
     }
   }
   return NextResponse.json({ urls });

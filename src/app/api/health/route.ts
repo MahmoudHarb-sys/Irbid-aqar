@@ -1,6 +1,8 @@
 import { NextResponse } from "next/server";
 import { db } from "@/lib/db";
-import { blobEnabled, blobTokenNames } from "@/lib/blob";
+import { list } from "@vercel/blob";
+import { getVercelOidcToken } from "@vercel/oidc";
+import { blobEnabled, blobToken, blobTokenNames } from "@/lib/blob";
 
 export const dynamic = "force-dynamic";
 
@@ -13,12 +15,24 @@ export async function GET() {
     blob: blobEnabled(),
     blobVars: blobTokenNames(), // names only, never values
   };
+  // read-only Blob check (lists at most one file): reports whether the photo storage accepts our credentials
+  let blobCheck: string = "skipped";
+  if (blobEnabled()) {
+    const oidc = await getVercelOidcToken().then((t) => Boolean(t), () => false);
+    try {
+      const token = blobToken();
+      await list({ limit: 1, ...(token ? { token } : {}) });
+      blobCheck = `ok (oidc token: ${oidc})`;
+    } catch (e) {
+      blobCheck = `error (oidc token: ${oidc}): ${(e as Error).message?.slice(0, 200)}`;
+    }
+  }
   try {
     const users = await db.user.count();
-    return NextResponse.json({ ok: true, env, users });
+    return NextResponse.json({ ok: true, env, blobCheck, users });
   } catch (e) {
     const err = e as { code?: string; name?: string; message?: string };
     const hint = (err.message ?? "").split("\n").find((l) => /table|does not exist|connect|authentication|URL/i.test(l))?.slice(0, 160);
-    return NextResponse.json({ ok: false, env, error: err.code ?? err.name, hint }, { status: 500 });
+    return NextResponse.json({ ok: false, env, blobCheck, error: err.code ?? err.name, hint }, { status: 500 });
   }
 }

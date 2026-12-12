@@ -16,6 +16,7 @@
   "dependencies": {
     "@prisma/client": "^6.19.3",
     "@vercel/blob": "^2.9.0",
+    "@vercel/oidc": "^3.8.10",
     "bcryptjs": "^3.0.3",
     "jose": "^6.2.19",
     "next": "15.5.29",
