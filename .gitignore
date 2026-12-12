@@ -45,3 +45,6 @@ next-env.d.ts
 /prisma/*.db
 /prisma/*.db-journal
 /uploads
+
+# local settings (copy from .env.example)
+.env
