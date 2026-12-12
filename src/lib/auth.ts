@@ -12,6 +12,10 @@ let cached: Uint8Array | null = null;
 function secret() {
   if (cached) return cached;
   let s = process.env.AUTH_SECRET;
+  if (!s && process.env.VERCEL && process.env.DATABASE_URL) {
+    // Vercel can't keep files between requests: derive a stable secret from the (private) database URL instead
+    s = crypto.createHash("sha256").update("darna-auth:" + process.env.DATABASE_URL).digest("hex");
+  }
   if (!s) {
     const file = path.join(process.cwd(), ".auth-secret");
     if (existsSync(file)) s = readFileSync(file, "utf8").trim();

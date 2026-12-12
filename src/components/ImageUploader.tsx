@@ -11,12 +11,20 @@ export default function ImageUploader({ name, initial = [], max = 15 }: { name: 
     if (!files?.length) return;
     setBusy(true);
     setErr("");
-    const fd = new FormData();
-    Array.from(files).forEach((f) => fd.append("files", f));
-    const res = await fetch("/api/upload", { method: "POST", body: fd });
-    const j = await res.json();
-    if (!res.ok) setErr(j.error || "صار خطأ بالرفع");
-    else setImages((prev) => [...prev, ...j.urls].slice(0, max));
+    // one photo per request, shrunk in the browser first: faster on mobile data, and stays under the hosting upload limit
+    for (const f of Array.from(files).slice(0, max - images.length)) {
+      const fd = new FormData();
+      fd.append("files", await shrink(f));
+      try {
+        const res = await fetch("/api/upload", { method: "POST", body: fd });
+        const j = await res.json();
+        if (!res.ok) { setErr(j.error || "صار خطأ بالرفع"); break; }
+        setImages((prev) => [...prev, ...j.urls].slice(0, max));
+      } catch {
+        setErr("صار خطأ بالرفع، تأكد من الإنترنت وجرّب كمان مرة");
+        break;
+      }
+    }
     setBusy(false);
   }
 
@@ -41,4 +49,24 @@ export default function ImageUploader({ name, initial = [], max = 15 }: { name: 
       {err && <p className="mt-2 text-sm text-red-600">{err}</p>}
     </div>
   );
+}
+
+const MAX_SIDE = 2000;
+
+/** Resizes a photo to at most 2000px on its longest side and re-encodes it as JPEG (keeps the original if anything fails). */
+async function shrink(f: File): Promise<File> {
+  try {
+    const bmp = await createImageBitmap(f);
+    const scale = Math.min(1, MAX_SIDE / Math.max(bmp.width, bmp.height));
+    if (scale === 1 && f.size < 1.5 * 1024 * 1024) return f;
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.round(bmp.width * scale);
+    canvas.height = Math.round(bmp.height * scale);
+    canvas.getContext("2d")!.drawImage(bmp, 0, 0, canvas.width, canvas.height);
+    const blob = await new Promise<Blob | null>((r) => canvas.toBlob(r, "image/jpeg", 0.82));
+    if (!blob) return f;
+    return new File([blob], f.name.replace(/\.\w+$/, "") + ".jpg", { type: "image/jpeg" });
+  } catch {
+    return f;
+  }
 }

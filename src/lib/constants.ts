@@ -1,4 +1,5 @@
-export const APP_NAME = "دارنا";
+export const APP_NAME = "تطبيق دارنا";
+export const APP_SHORT_NAME = "دارنا"; // تحت أيقونة التطبيق على الموبايل (المساحة صغيرة)
 export const APP_TAGLINE = "كل إسكانات وعقارات إربد بمكان واحد";
 
 export const CITIES: Record<string, string[]> = {
@@ -59,3 +60,7 @@ export function normalizePhone(p: string) {
   if (d.startsWith("962")) return "0" + d.slice(3);
   return d;
 }
+
+/** بيانات التواصل للدعم: تظهر بصفحات الخصوصية والشروط والدعم (المتاجر بتطلب طريقة تواصل واضحة) */
+export const SUPPORT_EMAIL = process.env.NEXT_PUBLIC_SUPPORT_EMAIL ?? "";
+export const SUPPORT_WHATSAPP = process.env.NEXT_PUBLIC_SUPPORT_WHATSAPP ?? "";
