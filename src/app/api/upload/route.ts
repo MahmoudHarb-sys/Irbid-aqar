@@ -22,6 +22,8 @@ async function save(name: string, f: File): Promise<string> {
 export async function POST(req: Request) {
   const user = await getUser();
   if (!user) return NextResponse.json({ error: "سجّل دخول أول" }, { status: 401 });
+  if (process.env.VERCEL && !process.env.BLOB_READ_WRITE_TOKEN)
+    return NextResponse.json({ error: "رفع الصور لسا مش مفعّل على الموقع (لازم تنربط مساحة Blob بالمشروع)" }, { status: 503 });
   const fd = await req.formData();
   const files = fd.getAll("files").filter((f): f is File => f instanceof File);
   const urls: string[] = [];
