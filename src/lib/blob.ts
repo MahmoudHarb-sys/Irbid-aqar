@@ -9,3 +9,9 @@ export function blobToken(): string | undefined {
 export function blobTokenNames(): string[] {
   return Object.keys(process.env).filter((k) => k.includes("BLOB") || k.endsWith("_READ_WRITE_TOKEN"));
 }
+
+/** Blob is usable when there is a token, or (newer stores) when the store is linked through OIDC: Vercel then sets
+ *  BLOB_STORE_ID and the SDK gets its credentials from the deployment automatically. */
+export function blobEnabled(): boolean {
+  return Boolean(blobToken() || process.env.BLOB_STORE_ID);
+}

@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { db } from "@/lib/db";
-import { blobToken, blobTokenNames } from "@/lib/blob";
+import { blobEnabled, blobTokenNames } from "@/lib/blob";
 
 export const dynamic = "force-dynamic";
 
@@ -10,7 +10,7 @@ export async function GET() {
   const env = {
     database: Boolean(process.env.DATABASE_URL),
     databaseUnpooled: Boolean(process.env.DATABASE_URL_UNPOOLED),
-    blob: Boolean(blobToken()),
+    blob: blobEnabled(),
     blobVars: blobTokenNames(), // names only, never values
   };
   try {
