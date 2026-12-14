@@ -30,16 +30,18 @@ export default async function Header() {
             </>
           ) : (
             <>
-              <Link href="/login" className="btn-outline">دخول</Link>
-              <Link href="/register" className="btn-primary">أضف عقارك</Link>
+              <Link href="/register" className="hidden text-sm font-medium text-stone-600 hover:text-brand-700 sm:inline">أضف عقارك</Link>
+              <Link href="/login" className="text-sm font-medium text-stone-600 hover:text-brand-700">دخول</Link>
+              <Link href="/listings" className="btn-primary">🔍 ابحث</Link>
             </>
           )}
         </div>
       </div>
       <nav className="flex justify-around border-t border-stone-100 py-2 text-sm md:hidden">
-        <Link href="/listings?purpose=SALE">للبيع</Link>
         <Link href="/listings?purpose=RENT">للإيجار</Link>
+        <Link href="/listings?purpose=SALE">للبيع</Link>
         <Link href="/companies">الإسكانات</Link>
+        {!user && <Link href="/register" className="text-stone-500">أضف عقارك</Link>}
       </nav>
     </header>
   );

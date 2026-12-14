@@ -9,10 +9,19 @@ export function listingWhere(p: SearchParams): Prisma.ListingWhereInput {
   if (p.city) where.city = p.city;
   if (p.neighborhood) where.neighborhood = p.neighborhood;
   if (p.companyId) where.companyId = p.companyId;
-  const price: Prisma.IntFilter = {};
-  if (p.minPrice) price.gte = Number(p.minPrice);
-  if (p.maxPrice) price.lte = Number(p.maxPrice);
-  if (price.gte || price.lte) where.price = price;
+  const min = Number(p.minPrice) || undefined;
+  const max = Number(p.maxPrice) || undefined;
+  if (min || max) {
+    const price: Prisma.IntFilter = { gte: min, lte: max };
+    if (p.purpose === "RENT") {
+      // أسعار البحث للإيجار بالشهر: الإعلان السنوي بنقارنه بـ 12 ضعف
+      where.AND = [{ OR: [
+        { NOT: { rentPeriod: "YEARLY" }, price },
+        { rentPeriod: null, price },
+        { rentPeriod: "YEARLY", price: { gte: min && min * 12, lte: max && max * 12 } },
+      ] }];
+    } else where.price = price;
+  }
   if (p.rooms) where.rooms = Number(p.rooms) >= 5 ? { gte: 5 } : Number(p.rooms);
   if (p.q) where.OR = [{ title: { contains: p.q } }, { description: { contains: p.q } }, { neighborhood: { contains: p.q } }];
   return where;

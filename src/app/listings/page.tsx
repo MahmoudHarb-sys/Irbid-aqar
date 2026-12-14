@@ -2,6 +2,7 @@ import Link from "next/link";
 import { db } from "@/lib/db";
 import ListingCard from "@/components/ListingCard";
 import Filters from "@/components/Filters";
+import NotifyForm from "@/components/NotifyForm";
 import { listingOrder, listingWhere, type SearchParams } from "@/lib/queries";
 
 export const dynamic = "force-dynamic";
@@ -29,7 +30,10 @@ export default async function Listings({ searchParams }: { searchParams: Promise
         </div>
       </div>
       {items.length === 0 ? (
-        <p className="card p-10 text-center text-stone-500">ما لقينا عقارات بهاي المواصفات. جرّب توسّع البحث.</p>
+        <div className="space-y-3">
+          <p className="text-center text-sm text-stone-500">ما لقينا عقارات بهاي المواصفات هلأ. جرّب تشيل فلتر، أو <Link href="/listings" className="font-bold text-brand-600">شوف كل العقارات</Link>.</p>
+          <NotifyForm params={p} title="ما لقيت اللي بدك إياه؟" />
+        </div>
       ) : (
         <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">{items.map((l) => <ListingCard key={l.id} l={l} />)}</div>
       )}

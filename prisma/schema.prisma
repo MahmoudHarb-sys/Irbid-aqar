@@ -76,3 +76,20 @@ model Lead {
   listingId String
   listing   Listing  @relation(fields: [listingId], references: [id], onDelete: Cascade)
 }
+
+// باحث ما لقى طلبه وترك رقمه عشان نبلغه أول ما ينزل عقار مناسب
+model SearchRequest {
+  id           String   @id @default(cuid())
+  name         String   @default("")
+  phone        String
+  purpose      String?
+  category     String?
+  neighborhood String?
+  rooms        Int?
+  priceLabel   String?
+  note         String   @default("")
+  handled      Boolean  @default(false)
+  createdAt    DateTime @default(now())
+
+  @@index([handled, createdAt])
+}

@@ -25,7 +25,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <Header />
         <main className="mx-auto max-w-6xl px-4 pb-16">{children}</main>
         <footer className="border-t border-stone-200 bg-white py-8 text-center text-sm text-stone-500">
-          <div className="mb-2 flex justify-center gap-4">
+          <div className="mb-2 flex flex-wrap justify-center gap-x-4 gap-y-2 px-4">
             <Link href="/listings">العقارات</Link>
             <Link href="/companies">الإسكانات</Link>
             <Link href="/register">سجّل شركتك مجاناً</Link>

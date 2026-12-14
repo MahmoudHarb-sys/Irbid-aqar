@@ -2,7 +2,8 @@ import Link from "next/link";
 import { db } from "@/lib/db";
 import ListingCard from "@/components/ListingCard";
 import Filters from "@/components/Filters";
-import { APP_TAGLINE, CATEGORIES } from "@/lib/constants";
+import NotifyForm from "@/components/NotifyForm";
+import { CATEGORIES } from "@/lib/constants";
 
 export const dynamic = "force-dynamic";
 
@@ -18,16 +19,22 @@ export default async function Home() {
     <div className="space-y-12">
       <section className="-mx-4 bg-gradient-to-b from-brand-700 to-brand-600 px-4 pt-12 pb-20 text-white">
         <div className="mx-auto max-w-3xl text-center">
-          <h1 className="text-3xl font-extrabold leading-tight md:text-5xl">{APP_TAGLINE}</h1>
-          <p className="mt-4 text-brand-100 md:text-lg">شقق، بيوت، أراضي ومحلات للبيع والإيجار، بصور حقيقية وتواصل مباشر مع الإسكان أو المالك، بدون وسيط.</p>
-          <div className="mt-6 flex justify-center gap-3 text-sm">
-            <span className="rounded-full bg-white/15 px-4 py-1.5">{counts} عقار متاح</span>
-            <span className="rounded-full bg-white/15 px-4 py-1.5">{companies.length} إسكان وشركة</span>
+          <h1 className="text-3xl font-extrabold leading-tight md:text-5xl">لاقي شقتك بإربد</h1>
+          <p className="mt-4 text-brand-100 md:text-lg">شقق وبيوت للإيجار والبيع، بصور حقيقية وتواصل مباشر مع الإسكان أو المالك على واتساب، بدون وسيط وبدون عمولة.</p>
+          <div className="mx-auto mt-6 grid max-w-md grid-cols-2 gap-3">
+            <Link href="/listings?purpose=RENT" className="rounded-2xl bg-white px-4 py-4 text-lg font-extrabold text-brand-700 shadow hover:bg-brand-50">🔑 بدي أستأجر</Link>
+            <Link href="/listings?purpose=SALE" className="rounded-2xl bg-white px-4 py-4 text-lg font-extrabold text-brand-700 shadow hover:bg-brand-50">🏠 بدي أشتري</Link>
           </div>
+          {counts > 0 && (
+            <div className="mt-5 flex justify-center gap-3 text-sm">
+              <span className="rounded-full bg-white/15 px-4 py-1.5">{counts} عقار متاح</span>
+              {companies.length > 0 && <span className="rounded-full bg-white/15 px-4 py-1.5">{companies.length} إسكان وشركة</span>}
+            </div>
+          )}
         </div>
       </section>
 
-      <div className="-mt-20 relative"><Filters params={{}} /></div>
+      <div className="-mt-16 relative mx-auto max-w-3xl"><Filters params={{}} /></div>
 
       <section className="grid grid-cols-3 gap-3 md:grid-cols-7">
         {Object.entries(CATEGORIES).map(([k, v]) => (
@@ -41,7 +48,7 @@ export default async function Home() {
           <Link href="/listings" className="text-sm font-bold text-brand-600">شوف الكل ←</Link>
         </div>
         {featured.length === 0 ? (
-          <p className="card p-8 text-center text-stone-500">لسا ما في عقارات منشورة. كن أول من يضيف!</p>
+          <NotifyForm title="عم نضيف عقارات إربد هالأيام 🏗️" />
         ) : (
           <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">{featured.map((l) => <ListingCard key={l.id} l={l} />)}</div>
         )}
