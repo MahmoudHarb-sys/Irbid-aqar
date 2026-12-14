@@ -2,7 +2,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { db } from "@/lib/db";
 import { getUser } from "@/lib/auth";
-import { STATUSES, formatJOD, parseImages } from "@/lib/constants";
+import { CATEGORIES, PURPOSES, STATUSES, formatJOD, parseImages, toIntlPhone } from "@/lib/constants";
+import { toggleRequestHandledAction } from "@/app/actions/requests";
 import { setCompanyAction, setListingStatusAction, toggleFeaturedAction } from "@/app/actions/admin";
 import ListingImage from "@/components/ListingImage";
 
@@ -12,17 +13,18 @@ export default async function Admin({ searchParams }: { searchParams: Promise<{ 
   const user = await getUser();
   if (user?.role !== "ADMIN") notFound();
   const tab = (await searchParams).tab ?? "PENDING";
-  const [listings, companies, stats] = await Promise.all([
+  const [listings, companies, stats, requests] = await Promise.all([
     db.listing.findMany({ where: tab === "ALL" ? {} : { status: tab }, orderBy: { createdAt: "desc" }, take: 100, include: { company: true, user: true } }),
     db.company.findMany({ orderBy: [{ approved: "asc" }, { createdAt: "desc" }], include: { user: true, _count: { select: { listings: true } } } }),
-    Promise.all([db.user.count(), db.company.count(), db.listing.count({ where: { status: "APPROVED" } }), db.listing.count({ where: { status: "PENDING" } }), db.lead.count()]),
+    Promise.all([db.user.count(), db.company.count(), db.listing.count({ where: { status: "APPROVED" } }), db.listing.count({ where: { status: "PENDING" } }), db.lead.count(), db.searchRequest.count({ where: { handled: false } })]),
+    db.searchRequest.findMany({ orderBy: [{ handled: "asc" }, { createdAt: "desc" }], take: 100 }),
   ]);
-  const statLabels = ["مستخدمين", "شركات", "إعلانات منشورة", "بانتظار المراجعة", "تواصل زباين"];
+  const statLabels = ["مستخدمين", "شركات", "إعلانات منشورة", "بانتظار المراجعة", "تواصل زباين", "طلبات باحثين جديدة"];
 
   return (
     <div className="space-y-8 pt-6">
       <h1 className="text-2xl font-extrabold">لوحة الإدارة</h1>
-      <div className="grid grid-cols-2 gap-3 md:grid-cols-5">
+      <div className="grid grid-cols-2 gap-3 md:grid-cols-6">
         {stats.map((v, i) => <div key={i} className="card p-4 text-center"><p className="text-2xl font-extrabold text-brand-700">{v}</p><p className="text-xs text-stone-500">{statLabels[i]}</p></div>)}
       </div>
 
@@ -47,6 +49,24 @@ export default async function Admin({ searchParams }: { searchParams: Promise<{ 
               <form action={toggleFeaturedAction}><input type="hidden" name="id" value={l.id} /><button className="btn-outline">{l.featured ? "إلغاء التمييز" : "★ تمييز"}</button></form>
               <Link href={`/dashboard/edit/${l.id}`} className="btn-outline">تعديل</Link>
             </div>
+          </div>
+        ))}
+      </section>
+
+      <section className="space-y-3">
+        <h2 className="text-xl font-extrabold">طلبات الباحثين (بلّغني)</h2>
+        <p className="text-sm text-stone-500">ناس ما لقوا طلبهم وتركوا رقمهم. احكي معهم أول ما ينزل إشي بيناسبهم.</p>
+        {requests.length === 0 && <p className="card p-6 text-center text-stone-500">ما في طلبات لسا.</p>}
+        {requests.map((r) => (
+          <div key={r.id} className={`card flex flex-wrap items-center gap-3 p-4 ${r.handled ? "opacity-60" : ""}`}>
+            <div className="flex-1">
+              <p className="font-bold">{r.name || "بدون اسم"} · <span dir="ltr">{r.phone}</span></p>
+              <p className="text-sm text-stone-600">{[r.purpose && PURPOSES[r.purpose], r.category && CATEGORIES[r.category], r.neighborhood, r.rooms && `${r.rooms} غرف`, r.priceLabel].filter(Boolean).join(" · ") || "أي عقار"}</p>
+              {r.note && <p className="text-sm text-stone-700">«{r.note}»</p>}
+              <p className="text-xs text-stone-400">{r.createdAt.toLocaleDateString("ar-JO")}</p>
+            </div>
+            <a href={`https://wa.me/${toIntlPhone(r.phone)}`} target="_blank" rel="noopener noreferrer" className="btn-outline">واتساب</a>
+            <form action={toggleRequestHandledAction}><input type="hidden" name="id" value={r.id} /><button className="btn-outline">{r.handled ? "رجّعه جديد" : "✔ تم التواصل"}</button></form>
           </div>
         ))}
       </section>

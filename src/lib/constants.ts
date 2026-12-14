@@ -25,6 +25,35 @@ export const CATEGORIES: Record<string, string> = {
   SHOP: "محل تجاري",
   OFFICE: "مكتب",
 };
+/** نطاقات أسعار جاهزة. الإيجار بالشهر، والإيجار السنوي بيتحوّل لشهري وقت البحث */
+export type PriceRange = { key: string; label: string; min?: number; max?: number };
+export const PRICE_RANGES: Record<string, PriceRange[]> = {
+  RENT: [
+    { key: "r1", label: "أقل من 150 د.أ بالشهر", max: 149 },
+    { key: "r2", label: "150 - 250 د.أ بالشهر", min: 150, max: 250 },
+    { key: "r3", label: "250 - 350 د.أ بالشهر", min: 250, max: 350 },
+    { key: "r4", label: "350 - 500 د.أ بالشهر", min: 350, max: 500 },
+    { key: "r5", label: "أكثر من 500 د.أ بالشهر", min: 501 },
+  ],
+  SALE: [
+    { key: "s1", label: "أقل من 40 ألف", max: 39999 },
+    { key: "s2", label: "40 - 60 ألف", min: 40000, max: 60000 },
+    { key: "s3", label: "60 - 80 ألف", min: 60000, max: 80000 },
+    { key: "s4", label: "80 - 120 ألف", min: 80000, max: 120000 },
+    { key: "s5", label: "120 - 200 ألف", min: 120000, max: 200000 },
+    { key: "s6", label: "أكثر من 200 ألف", min: 200001 },
+  ],
+};
+export function priceRangeKey(purpose?: string, min?: string, max?: string) {
+  if (!purpose || (!min && !max)) return "";
+  const r = (PRICE_RANGES[purpose] || []).find((r) => String(r.min ?? "") === (min ?? "") && String(r.max ?? "") === (max ?? ""));
+  return r?.key ?? "";
+}
+export function priceRangeLabel(purpose?: string, min?: string, max?: string) {
+  const k = priceRangeKey(purpose, min, max);
+  return (PRICE_RANGES[purpose || ""] || []).find((r) => r.key === k)?.label;
+}
+
 export const RENT_PERIODS: Record<string, string> = { MONTHLY: "شهرياً", YEARLY: "سنوياً" };
 export const STATUSES: Record<string, string> = {
   PENDING: "بانتظار المراجعة",
